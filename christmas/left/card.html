@@ -25,6 +25,34 @@ p{margin:8px 0 0;font:italic clamp(16px,3.4vw,23px)/1.3 Georgia,serif;color:#ffe
 .to+p{margin-top:4px;color:#fff8e7}
 .from{margin-top:4px;font:700 clamp(21px,5vw,32px)/1.2 "Snell Roundhand","Brush Script MT","Segoe Script",cursive;color:#ffdf85}
 @media(prefers-reduced-motion:reduce){#glow,h1{animation:none}}
+[hidden]{display:none!important}
+button{font:700 15px/1.2 Georgia,serif;color:#7a0a1c;background:#fff8e7;border:2px solid #f2b632;border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px #123}
+.spot{position:absolute;display:flex;align-items:flex-end;justify-content:center;background:none;border:0;border-radius:14px;padding:0;min-width:92px}
+.spot span{font-size:13px;white-space:nowrap;padding:5px 10px;background:#fff8e7;border:2px solid #f2b632;border-radius:99px;box-shadow:0 2px 6px #0005;animation:bob 1.6s ease-in-out infinite alternate}
+.spot:hover span{background:#ffe28a}
+@keyframes bob{to{transform:translateY(-4px)}}
+#play{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 35%,#14704a,#07331f);color:#fff8e7;padding:10px}
+#bar{display:flex;align-items:center;gap:9px;font:700 16px/1.2 Georgia,serif;white-space:nowrap}
+#gname{flex:1;text-align:left}
+#bar button{padding:0 10px;font-size:13px;min-width:44px}
+#mute[aria-pressed=true]{opacity:.55;text-decoration:line-through 2px}
+#how{margin:8px 0;font-size:16px}
+#stage{flex:1;min-height:0;position:relative}
+#stage canvas{touch-action:none}
+.grid{height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px;margin:auto}
+.hole{position:relative;overflow:hidden;border:0;border-radius:18px;padding:0;background:linear-gradient(#2b8f63 55%,#fff 55%,#cfdcf2);min-height:0}
+.hole img{position:absolute;left:50%;bottom:16%;height:80%;max-width:100%;object-fit:contain;object-position:bottom;transform:translate(-50%,130%);transition:transform .14s;pointer-events:none}
+.hole.up img{transform:translate(-50%,0)}
+.hole::after{content:"";position:absolute;inset:80% 0 0;background:#eef4ff}
+.hole b{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font-size:30px;color:#7a0a1c;background:radial-gradient(circle,#fff 25%,#fff0 62%);opacity:0;pointer-events:none}
+.hole.hit b{opacity:1}
+.tile{border-radius:14px;padding:4px;min-height:0;background:radial-gradient(circle,#fff2b0 0 7px,#d99318 8px 13px,#0000 14px),linear-gradient(90deg,#0000 44%,#f2b632 44% 56%,#0000 56%),linear-gradient(#0000 42%,#f2b632 42% 58%,#0000 58%),repeating-linear-gradient(45deg,#c4142c 0 12px,#a50d23 12px 24px);display:grid;place-items:center;overflow:hidden}
+.tile img{height:100%;width:100%;object-fit:contain;visibility:hidden;min-height:0}
+.tile.open,.tile.won{background:#fff8e7}.tile.open img,.tile.won img{visibility:visible}.tile.won{border-color:#7fe0a0;box-shadow:0 0 0 3px #7fe0a0}
+#done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#7a0a1cf2;padding:20px}
+#done h2{margin:0;font:700 34px/1.15 Georgia,serif;text-wrap:balance}#done p{margin:0}
+@media(prefers-reduced-motion:reduce){.spot span{animation:none}.hole img{transition:none}}
 </style>
 </head>
 <body>
@@ -36,6 +64,16 @@ p{margin:8px 0 0;font:italic clamp(16px,3.4vw,23px)/1.3 Georgia,serif;color:#ffe
 <p class="to">Mom and Dad</p>
 <p>You are very supportive and helpful.</p>
 <p class="from">With love, Hajablaba</p>
+</div>
+<button class="spot" id="s0" data-game="cookies"><span>Catch cookies</span></button>
+<button class="spot" id="s1" data-game="snow"><span>Snowball fight</span></button>
+<button class="spot" id="s2" data-game="match"><span>Match gifts</span></button>
+<button class="spot" id="s3"><span>Tap the tree!</span></button>
+<div id="play" role="dialog" aria-modal="true" aria-labelledby="gname" hidden>
+<div id="bar"><span id="gname"></span><span id="score"></span><span id="time"></span><button id="mute" aria-label="Mute sound" aria-pressed="false">♪</button><button id="quit" aria-label="Close game">✕</button></div>
+<p id="how"></p>
+<div id="stage"></div>
+<div id="done" role="status" hidden><h2 id="result"></h2><p id="best"></p><button id="again">Play again</button><button id="back">Back to the card</button></div>
 </div>
 <script>
 {
@@ -230,14 +268,18 @@ function crystal(stops,glow){
     p.moveTo(0,0);p.lineTo(...at(50,0));for(const [r,l] of [[18,9],[30,13],[41,8]])for(const m of [-1,1]){p.moveTo(...at(r,0));p.lineTo(...at(r+l*.7,m*l))}}
   c.lineWidth=5;c.stroke(p);return k}
 const deep=crystal(['#ffe28a','#eaa61f','#ffd866','#c98212'],'#7a430080'),bright=crystal(['#ffffff','#fff3b0','#ffffff'],'#ffd95c');
+let sparks=[],extras=[],tree=null,game=null;
 const still=matchMedia('(prefers-reduced-motion:reduce)'),snow=document.getElementById('snow');
 function fall(){
+  if(game){requestAnimationFrame(fall);return}
   const [W,H,D]=size,x=snow.getContext('2d');x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
   for(const f of flakes){f.y+=f.v;f.x+=Math.sin(f.y/45+f.p)*.3;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
     x.fillStyle=`rgba(255,255,255,${f.o})`;x.beginPath();x.arc(f.x,f.y,f.r,0,TAU);x.fill()}
   for(const f of golds){f.y+=f.v;f.x+=Math.sin(f.y/60+f.p)*.45;f.a+=f.s;f.t+=.045;if(f.y>H+f.r){f.y=-f.r;f.x=Math.random()*W}
     x.save();x.translate(f.x,f.y);x.rotate(f.a);x.globalAlpha=.95;x.drawImage(deep,-f.r,-f.r,f.r*2,f.r*2);
     x.globalAlpha=Math.pow(.5+.5*Math.sin(f.t+f.p),3);x.drawImage(bright,-f.r,-f.r,f.r*2,f.r*2);x.restore()}
+  sparks=sparks.filter(p=>(p.life-=.025)>0);
+  for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;x.globalAlpha=p.life;x.drawImage(bright,p.x-7,p.y-7,14,14)}x.globalAlpha=1;
   if(!still.matches)requestAnimationFrame(fall)
 }
 
@@ -284,6 +326,8 @@ function draw(){
   star(c,0,58,50);
   gift(c,-300,868,120,98,'#23985a','#0c4d2b',['#ffe28a','#c98a15']);gift(c,-165,908,84,66,'#f4f1ea','#b9bccb',['#ff5b6e','#a30b22']);gift(c,175,850,112,118,'#f6c24a','#a86808',['#ff5b6e','#94081d']);
   c.restore();l.restore();
+  tree={x:W/2,y:ground+34-1000*s,s,radius,c,D};
+  extras.forEach(hang);
   mrsClaus(c,W*.165,Math.min(H-6,ground+42*v),.92*v);
   // two children having a snowball fight, with their stack between them
   const ky=Math.min(H-6,ground+50*v),kk=.82*v;
@@ -315,6 +359,10 @@ function draw(){
     c.fillStyle='#24365c40';c.beginPath();c.ellipse(bx,by,24*v,4*v,0,0,TAU);c.fill();
     cane(c,bx-dir*4*v,by,.95*v,dir,-dir*.12);cane(c,bx+dir*8*v,by,.75*v,dir,dir*.16);holly(c,bx+dir*2*v,by-9*v,.7*v);
     c.fillStyle='#fff';c.beginPath();c.ellipse(bx+dir*2*v,by+1*v,20*v,4.5*v,0,0,TAU);c.fill()}
+  // tappable spots
+  const spot=(i,x,top,bottom)=>{const b=document.getElementById('s'+i);b.style.top=top+'px';b.style.height=bottom-top+'px';b.style.left=Math.max(3,Math.min(W-b.offsetWidth-3,x-b.offsetWidth/2))+'px'};
+  const my=Math.min(H-6,ground+42*v);
+  spot(0,W*.165,my-92*v,my+32);spot(1,W*.868,ky-66*kk,ky+34);spot(2,W/2,tree.y+850*s,tree.y+985*s);spot(3,W/2+Math.max(78,W*.2),tree.y+20*s,tree.y+20*s+44);
   // falling snow
   snow.width=W*D;snow.height=H*D;size=[W,H,D];
   flakes=Array.from({length:Math.min(130,W/5|0)},()=>{const r=ran(.8,3);return{x:ran(0,W),y:ran(0,H),r,v:.25+r*.22,o:ran(.4,.9),p:ran(0,6)}});
@@ -323,8 +371,70 @@ function draw(){
   golds=Array.from({length:count},(_,i)=>{const r=ran(8,18)*Math.min(1.15,Math.max(.75,W/600));return{x:W*(i+ran(.1,.9))/count,y:H*((i*.618)%1),r,v:.35+r*.028,a:ran(0,6),s:ran(-.012,.012),t:ran(0,6),p:ran(0,6)}});
   if(still.matches)fall();
 }
+// ---------- Play! ----------
+const $=id=>document.getElementById(id),play=$('play'),stage=$('stage');
+let quiet=false,audio;
+function chime(...notes){if(quiet)return;try{audio=audio||new AudioContext();audio.resume();notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.13,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+.35);o.connect(g).connect(audio.destination);o.start(s);o.stop(s+.4)})}catch(e){}}
+const colours=['red','gold','silver','blue','green','white'];
+function hang(e){const c=tree.c;c.save();c.setTransform(tree.D,0,0,tree.D,0,0);c.translate(tree.x,tree.y);c.scale(tree.s,tree.s);ball(c,e.x,e.y,24,e.k);c.restore()}
+function decorate(x,y){const e={x,y,k:colours[extras.length%6]};extras.push(e);hang(e);$('s3').hidden=true;chime(660+extras.length%8*70,990);
+  if(!still.matches)for(let i=0;i<12;i++){const a=i/12*TAU;sparks.push({x:tree.x+x*tree.s,y:tree.y+y*tree.s,vx:Math.cos(a)*2,vy:Math.sin(a)*2-1,life:1})}}
+document.body.addEventListener('click',e=>{if(game||e.target.closest('button,#play'))return;
+  const b=document.body.getBoundingClientRect(),x=(e.clientX-b.left-tree.x)/tree.s,y=(e.clientY-b.top-tree.y)/tree.s,d=(y-90)/745;
+  if(d>.03&&d<1.12&&Math.abs(x)<tree.radius(Math.min(1,d))*.95)decorate(x,y)});
+$('s3').onclick=()=>decorate(60,420);
+
+function cookie(c,x,y,r,gold){c.save();c.shadowColor='#0006';c.shadowBlur=6;c.shadowOffsetY=2;const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,gold?'#fff6c0':'#f0bd7a');g.addColorStop(1,gold?'#e09a12':'#b06a2a');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.restore();
+  if(gold)c.drawImage(bright,x-r*.8,y-r*.8,r*1.6,r*1.6);else{c.fillStyle='#4a2410';for(const [a,b] of [[-.4,-.3],[.3,-.45],[.45,.2],[-.1,.15],[-.45,.4],[.15,.6]]){c.beginPath();c.arc(x+a*r,y+b*r,r*.14,0,TAU);c.fill()}}}
+function picture(paint){const k=document.createElement('canvas');k.width=k.height=200;const c=k.getContext('2d');c.lineCap='round';paint(c);return k.toDataURL()}
+const art1={red:c=>ball(c,100,112,62,'red'),gold:c=>ball(c,100,112,62,'gold'),cane:c=>cane(c,72,182,2.9,1),bell:c=>{bell(c,100,50,3.6);bow(c,100,50,2.2)},holly:c=>holly(c,100,100,3.8),snowman:c=>snowman(c,100,190,2.45)};
+const frosty=picture(c=>snowman(c,100,192,2.6)),golden=picture(c=>{snowman(c,100,192,2.6);c.globalCompositeOperation='source-atop';c.fillStyle='#ffc62ea0';c.fillRect(0,0,200,200)}),claus=picture(c=>mrsClaus(c,96,192,1.85));
+const icon=src=>{const i=new Image();i.src=src;i.alt='';return i};
+
+const games={
+cookies:{name:'Catch cookies',how:'Slide Mrs. Claus to catch cookies. Gold ones are worth 3. Dodge the snowballs!',time:25,
+  start(g){const k=document.createElement('canvas');stage.append(k);const c=k.getContext('2d'),W=stage.clientWidth,H=stage.clientHeight,D=Math.min(devicePixelRatio||1,2);k.width=W*D;k.height=H*D;k.style.inset='0';c.scale(D,D);
+    let px=W/2,goal=px,items=[],wait=0;const z=Math.min(1.15,H/330),r=15*z,keys={};
+    k.onpointermove=k.onpointerdown=e=>{goal=e.clientX-k.getBoundingClientRect().left};
+    g.key=(e,on)=>{if(/Arrow(Left|Right)/.test(e.key)){keys[e.key]=on;e.preventDefault()}};
+    g.step=dt=>{if(keys.ArrowLeft)goal-=420*dt;if(keys.ArrowRight)goal+=420*dt;goal=Math.max(24*z,Math.min(W-24*z,goal));px+=(goal-px)*Math.min(1,dt*16);
+      const p=1-g.t/25;if((wait-=dt)<=0){wait=.62-.27*p;const q=Math.random();items.push({x:r+Math.random()*(W-2*r),y:-r,k:q<.12?'gold':q<.32?'ball':'cookie',v:H*(.38+.3*p)*(.85+Math.random()*.3)})}
+      items=items.filter(o=>{o.y+=o.v*dt;if(Math.abs(o.x-px)<31*z&&o.y>H-8-58*z&&o.y<H-8-14*z){if(o.k==='ball'){g.add(-1);chime(180)}else{g.add(o.k==='gold'?3:1);o.k==='gold'?chime(880,1175,1480):chime(784)}return false}return o.y<H+r});
+      c.clearRect(0,0,W,H);c.fillStyle='#f3f8ff';c.beginPath();c.ellipse(W/2,H,W*.75,22,0,0,TAU);c.fill();mrsClaus(c,px,H-8,z*1.05);
+      for(const o of items)o.k==='ball'?snowball(c,o.x,o.y,r):cookie(c,o.x,o.y,r,o.k==='gold')}},
+  end:n=>`You caught ${n} cookie point${n===1?'':'s'}!`},
+snow:{name:'Snowball fight',how:'Tap the snowmen before they hide. Gold is worth 3. Don’t hit Mrs. Claus!',time:25,
+  start(g){const grid=document.createElement('div');grid.className='grid';grid.style.gridTemplateRows='repeat(3,minmax(0,1fr))';stage.append(grid);
+    const holes=Array.from({length:9},(_,i)=>{const b=document.createElement('button');b.className='hole';b.setAttribute('aria-label','Snow pile '+(i+1));const im=icon(frosty),w=document.createElement('b');b.append(im,w);grid.append(b);const h={b,im,w,up:0,cool:0,k:''};
+      b.onclick=()=>{if(h.up<=0||g.over)return;const n={frosty:1,golden:3,claus:-2}[h.k];g.add(n);n<0?chime(200,150):n>1?chime(880,1175,1480):chime(620);w.textContent=n>0?'+'+n:'Oops!';b.classList.add('hit');b.classList.remove('up');h.up=0;h.cool=.45};return h});
+    let wait=.3;g.step=dt=>{const p=1-g.t/25;for(const h of holes){if(h.up>0&&(h.up-=dt)<=0){h.b.classList.remove('up');h.cool=.25}else if(h.up<=0&&h.cool>0&&(h.cool-=dt)<=0)h.b.classList.remove('hit')}
+      if((wait-=dt)<=0){wait=.75-.3*p;const free=holes.filter(h=>h.up<=0&&h.cool<=0);if(free.length){const h=free[Math.random()*free.length|0],q=Math.random();h.k=q<.14?'golden':q<.32?'claus':'frosty';h.im.src={frosty,golden,claus}[h.k];h.up=1.35-.45*p;h.b.classList.add('up')}}}},
+  end:n=>`Splat! You scored ${n} point${n===1?'':'s'}!`},
+match:{name:'Match gifts',how:'Turn over two presents at a time and find all six pairs.',time:0,
+  start(g){const grid=document.createElement('div');grid.className='grid';grid.style.gridTemplateRows='repeat(4,minmax(0,1fr))';stage.append(grid);
+    const names={red:'red ornament',gold:'gold ornament',cane:'candy cane',bell:'bell',holly:'holly',snowman:'snowman'},deck=[...Object.keys(art1),...Object.keys(art1)];for(let i=11;i;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+    let open=[],pairs=0;deck.forEach((k,i)=>{const b=document.createElement('button');b.className='tile';b.dataset.k=k;const label=s=>b.setAttribute('aria-label',`Present ${i+1}${s}`);label('');b.append(icon(picture(art1[k])));grid.append(b);
+      b.onclick=()=>{if(open.length>1||b.classList.contains('open')||b.classList.contains('won'))return;b.classList.add('open');label(', '+names[k]);chime(560);open.push({b,k,label});if(open.length<2)return;g.add(1);
+        const [p,q]=open;if(p.k===q.k){for(const o of open){o.b.classList.remove('open');o.b.classList.add('won')}open=[];chime(784,988,1175);if(++pairs===6)setTimeout(()=>{if(game===g)finish()},600)}
+        else setTimeout(()=>{for(const o of open){o.b.classList.remove('open');o.label('')}open=[]},800)}});g.step=()=>{}},
+  end:n=>`All matched in ${n} turns!`}};
+
+function begin(kind){const d=games[kind];stage.replaceChildren();$('done').hidden=true;play.hidden=false;const g=game={kind,score:0,t:d.time||Infinity,over:false,add(n){g.score=Math.max(0,g.score+n);$('score').textContent=(d.time?'Score ':'Turns ')+g.score}};
+  $('gname').textContent=d.name;$('how').textContent=d.how;$('time').textContent=d.time?d.time+'s':'';g.add(0);d.start(g);
+  let last=0;const tick=now=>{if(game!==g||g.over)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;g.t-=dt;g.step(dt);if(d.time)$('time').textContent=Math.max(0,Math.ceil(g.t))+'s';g.t<=0?finish():requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function finish(){const g=game,d=games[g.kind],low=!d.time;g.over=true;let best=null;try{const s=localStorage.getItem('card-'+g.kind);best=s===null?null:+s}catch(e){}
+  const record=best===null||(low?g.score<best:g.score>best);if(record)try{localStorage.setItem('card-'+g.kind,g.score)}catch(e){}
+  $('result').textContent=d.end(g.score);$('best').textContent=record?'That’s your best yet!':`Your best is ${best}${low?' turns':''}.`;$('done').hidden=false;$('again').focus();chime(523,659,784,1047)}
+let from;function leave(){const k=game&&game.kind;game=null;play.hidden=true;stage.replaceChildren();draw();if(from)from.focus();}
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{from=b;chime(523,784);begin(b.dataset.game);$('quit').focus()});
+$('quit').onclick=$('back').onclick=leave;$('again').onclick=()=>begin(game.kind);
+$('mute').onclick=()=>{quiet=!quiet;$('mute').setAttribute('aria-pressed',quiet)};
+addEventListener('keydown',e=>{if(!game)return;if(e.key==='Escape')return leave();
+  if(e.key==='Tab'){const f=[...play.querySelectorAll('button')].filter(b=>b.offsetParent&&($('done').hidden||$('done').contains(b)));const a=f[0],z=f[f.length-1];if(e.shiftKey?document.activeElement===a:document.activeElement===z){e.preventDefault();(e.shiftKey?z:a).focus()}}
+  if(game.key)game.key(e,true)});
+addEventListener('keyup',e=>{if(game&&game.key)game.key(e,false)});
 draw();if(!still.matches)fall();
-let wait;addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(draw,150)});
+let wait;addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(!game)draw()},150)});
 }
 </script>
 </body>
