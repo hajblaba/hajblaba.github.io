@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>shivaya-os</title>
+<meta name="description" content="shivaya-os is a Mac boot screen for Claude Code: one double-click, a greeting, a quick status check, and you're in a session.">
+<meta property="og:title" content="shivaya-os">
+<meta property="og:description" content="A Mac boot screen for Claude Code.">
+<meta property="og:image" content="https://hajblaba.github.io/icon.png">
+<meta name="theme-color" content="#120f35">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:dark;--night:#120f35;--violet:#4b2a8c;--gold:#ffc65c;--cyan:#5ce6ee;--ink:#f6f3ff;--soft:#cfc8ee}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,68px);max-width:11ch}
+h2{font-size:clamp(30px,4.5vw,44px)}
+p{margin:0;max-width:62ch;color:var(--soft)}
+a{color:var(--cyan)}
+code,pre,kbd{font-family:Menlo,ui-monospace,Consolas,"DejaVu Sans Mono",monospace}
+.in{width:min(1120px,100% - 40px);margin-inline:auto}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px}
+nav b{display:flex;align-items:center;gap:10px}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+.sky{position:relative;overflow:hidden;background:linear-gradient(var(--s1,#120f35),var(--s2,#4b2a8c))}
+.sky .in{position:relative}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero{display:grid;gap:20px;padding-block:clamp(20px,5vw,56px) clamp(90px,13vw,170px)}
+.hero p{font-size:19px;color:var(--ink)}
+.term{margin-top:16px;background:#0b0920;border:1px solid #ffffff2e;border-radius:12px;box-shadow:0 24px 60px #0008;overflow:hidden;container-type:inline-size}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;background:#1d1940;font-size:14px;color:var(--soft)}
+.bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bar i+i{background:#febc2e}.bar i+i+i{background:#28c840}
+.bar span{flex:1;text-align:center}
+button{font:inherit;color:var(--ink);background:#ffffff1c;border:0;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#ffffff33}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.screen{padding:clamp(16px,3cqw,32px)}
+.screen pre{margin:0;white-space:pre-wrap;font-size:clamp(13px,1.7cqw,16px);line-height:1.6}
+.screen .logo{white-space:pre;font-size:min(2.02cqw,17px);line-height:1.18;margin-bottom:20px}
+.g{color:var(--gold)}.c{color:var(--cyan)}.d{color:#a39bc7}
+.play .l{opacity:0;animation:on .01s forwards;animation-delay:calc(var(--i)*60ms)}
+@keyframes on{to{opacity:1}}
+.note{font-size:14px;margin-top:12px;color:var(--ink)}
+section{padding-block:clamp(56px,8vw,100px)}
+.keys{background:var(--gold);color:#1c1440}
+.keys p{color:#3a2c5c}
+.keys ul{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px}
+kbd{display:inline-grid;place-items:center;min-width:72px;height:72px;padding:0 18px;border-radius:14px;background:#1c1440;color:var(--cyan);font-size:28px;box-shadow:0 6px 0 #0004;margin-bottom:18px}
+.keys strong{display:block;font-size:21px}
+.day output{display:block;font:700 clamp(28px,5vw,52px)/1.1 ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;color:var(--gold);margin:32px 0 8px;min-height:2.2em}
+label{display:block;margin-bottom:8px}
+input{width:100%;height:44px;accent-color:var(--gold)}
+.how ol{padding:0;margin:36px 0 0;list-style:none;display:grid;gap:0}
+.how li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding-block:22px;border-top:1px solid #ffffff2e}
+.how li b{font-size:20px;overflow-wrap:anywhere}
+footer{padding-block:32px;border-top:1px solid #ffffff2e}
+@media(max-width:600px){.how li{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.play .l{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<header class="sky">
+<svg class="scene" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="#fff"><circle cx="110" cy="120" r="2"/><circle cx="260" cy="60" r="1.5"/><circle cx="390" cy="190" r="2"/><circle cx="560" cy="80" r="2.5"/><circle cx="690" cy="210" r="1.5"/><circle cx="800" cy="110" r="2"/><circle cx="1130" cy="90" r="2"/><circle cx="1160" cy="330" r="2.5"/><circle cx="60" cy="380" r="2"/><circle cx="620" cy="330" r="1.5"/></g>
+<path d="M985 105a112 112 0 1 0 105 158a92 92 0 0 1-105-158z" fill="#ffc65c"/>
+<path d="M0 760C180 660 330 730 480 700S800 600 960 670s180 40 240 10v220H0z" fill="#39237a"/>
+<path d="M0 830c200-80 380-10 600-50s400-60 600 10v110H0z" fill="#231a58"/>
+<path d="M0 880c300-50 500 0 760-25s340-10 440 0v45H0z" fill="#120f35"/>
+</svg>
+<div class="in">
+<nav><b><img src="icon.png" alt="" width="36" height="36">shivaya-os</b><a href="https://github.com/hajblaba">GitHub</a></nav>
+<div class="hero">
+<h1>A boot screen for Claude&nbsp;Code</h1>
+<p>Double-click the moon on your Mac desktop. Terminal lights up, says hello, checks the basics, and drops you into a session.</p>
+<div>
+<div class="term">
+<div class="bar"><i></i><i></i><i></i><span>shivaya-os</span><button id="replay" type="button">Replay</button></div>
+<div class="screen" id="screen">
+<pre class="logo" role="img" aria-label="Shivaya OS"><span class="l" style="--i:1;color:#00ffff">███████╗██╗  ██╗██╗██╗   ██╗ █████╗ ██╗   ██╗ █████╗     ██████╗ ███████╗</span>
+<span class="l" style="--i:2;color:#00d7ff">██╔════╝██║  ██║██║██║   ██║██╔══██╗╚██╗ ██╔╝██╔══██╗   ██╔═══██╗██╔════╝</span>
+<span class="l" style="--i:3;color:#00afff">███████╗███████║██║██║   ██║███████║ ╚████╔╝ ███████║   ██║   ██║███████╗</span>
+<span class="l" style="--i:4;color:#5f87ff">╚════██║██╔══██║██║╚██╗ ██╔╝██╔══██║  ╚██╔╝  ██╔══██║   ██║   ██║╚════██║</span>
+<span class="l" style="--i:5;color:#875fff">███████║██║  ██║██║ ╚████╔╝ ██║  ██║   ██║   ██║  ██║   ╚██████╔╝███████║</span>
+<span class="l" style="--i:6;color:#af5fff">╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝  ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝    ╚═════╝ ╚══════╝</span></pre>
+<pre><span class="l g" style="--i:8">Good evening.</span>
+
+<span class="l" style="--i:10"><span class="c">◆</span> <span class="d">time     </span> Friday 1 January, 20:26</span>
+<span class="l" style="--i:12"><span class="c">◆</span> <span class="d">system   </span> macOS</span>
+<span class="l" style="--i:14"><span class="c">◆</span> <span class="d">battery  </span> 82%</span>
+<span class="l" style="--i:16"><span class="c">◆</span> <span class="d">disk     </span> 214Gi free</span>
+<span class="l" style="--i:18"><span class="c">◆</span> <span class="d">folder   </span> ~</span>
+
+<span class="l d" style="--i:22">Starting a new session.  Press <span class="g">c</span> to continue the last one, <span class="g">r</span> to pick one.</span></pre>
+</div>
+</div>
+<p class="note">A recreation with example values. The real one reads them from your Mac.</p>
+</div>
+</div>
+</div>
+</header>
+<main>
+<section class="keys"><div class="in">
+<h2>Two seconds to choose</h2>
+<ul>
+<li><kbd>c</kbd><strong>Continue</strong><p>Pick up the last session where it stopped.</p></li>
+<li><kbd>r</kbd><strong>Resume</strong><p>Choose from your earlier sessions.</p></li>
+<li><kbd>…</kbd><strong>Or just wait</strong><p>Press nothing and a new session starts by itself.</p></li>
+</ul>
+</div></section>
+<section class="sky day" id="day"><div class="in">
+<h2>It knows what time it is</h2>
+<output id="greet" for="hour">Good evening</output>
+<label for="hour">Drag through the day: <span id="clock">20:00</span></label>
+<input id="hour" type="range" min="0" max="23" value="20">
+</div></section>
+<section class="how"><div class="in">
+<h2>Small enough to read in one sitting</h2>
+<ol>
+<li><b>shivaya-os.app</b><p>A tiny AppleScript app with a moon icon. Its only job is to open Terminal with the boot script.</p></li>
+<li><b>boot.command</b><p>One plain zsh script draws the logo, picks the greeting and prints the time, macOS version, battery, free disk space and folder. It's made to be edited.</p></li>
+<li><b>claude</b><p>The script hands over to Claude Code. When the session closes, you're left in a normal shell.</p></li>
+</ol>
+</div></section>
+</main>
+<footer><div class="in"><p>Made by <a href="https://github.com/hajblaba">hajblaba</a>. A personal project, not affiliated with Anthropic.</p></div></footer>
+<script>
+{
+const $=id=>document.getElementById(id),screen=$('screen'),hour=$('hour'),day=$('day');
+const play=()=>{screen.classList.remove('play');void screen.offsetWidth;screen.classList.add('play')};
+$('replay').addEventListener('click',play);play();
+// Same cut-offs as boot.command
+const times=[[5,'Burning the midnight oil','#0b0920','#2a1a5e'],[12,'Good morning','#3a2c7a','#a3476f'],[17,'Good afternoon','#174a7c','#1f6f96'],[22,'Good evening','#251a5c','#7a3270'],[24,'The night shift begins','#0b0920','#3b2378']];
+const show=()=>{const h=+hour.value,t=times.find(x=>h<x[0]);
+$('greet').textContent=t[1];$('clock').textContent=String(h).padStart(2,'0')+':00';hour.setAttribute('aria-valuetext',$('clock').textContent+', '+t[1]);
+day.style.setProperty('--s1',t[2]);day.style.setProperty('--s2',t[3])};
+hour.addEventListener('input',show);hour.value=new Date().getHours();show();
+}
+</script>
+</body>
+</html>
